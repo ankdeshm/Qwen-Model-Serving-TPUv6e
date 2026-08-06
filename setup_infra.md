@@ -88,7 +88,7 @@ gcloud container clusters get-credentials ${CLUSTER_NAME} --region=${REGION}
 
 ```bash
 kubectl create secret generic hf-secret \
-    --from-literal=hf_api_token=${HF_TOKEN} \
+    --from-literal=HF_TOKEN=${HF_TOKEN} \
     --dry-run=client -o yaml | kubectl apply -f -
 ```
 
