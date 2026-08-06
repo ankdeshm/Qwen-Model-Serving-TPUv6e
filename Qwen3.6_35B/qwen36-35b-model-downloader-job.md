@@ -1,9 +1,9 @@
-# Downalod base model from Hugging Face
+# Download base model from Hugging Face
 
 
-### Create qwen36-35b-model-downloader.yaml
+### Create qwen3.6-35b-model-downloader.yaml
 ```bash
-nano qwen36-35b-model-downloader.yaml
+nano qwen36-35b-model-downloader-job.yaml
 ```
 
 ### Paste this content
@@ -71,6 +71,6 @@ spec:
 ```
 
 ```bash
-kubectl apply -f qwen36-35b-model-downloader.yaml
+kubectl apply -f qwen36-35b-model-downloader-job.yaml
 ```
 
