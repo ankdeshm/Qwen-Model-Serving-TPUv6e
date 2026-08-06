@@ -47,8 +47,8 @@ spec:
 
           from huggingface_hub import snapshot_download
           snapshot_download(
-              repo_id="Qwen/Qwen3.6-35B-A3B",
-              local_dir="/models/qwen36-35b-weights",
+              repo_id="Qwen/Qwen3.5-122B-A10B",
+              local_dir="/models/qwen35-122b-weights",
               local_dir_use_symlinks=False
           )
           '
@@ -57,7 +57,7 @@ spec:
           valueFrom:
             secretKeyRef:
               name: hf-secret
-              key: hf_api_token
+              key: HF_TOKEN
         volumeMounts:
         - name: model-weights
           mountPath: /models
@@ -65,6 +65,9 @@ spec:
       - name: model-weights
         csi:
           driver: gcsfuse.csi.storage.gke.io
+          volumeAttributes:
+            bucketName: <BUCKET_NAME>
+
 ```
 
 ```bash
