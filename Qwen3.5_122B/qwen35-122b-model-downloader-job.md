@@ -1,3 +1,16 @@
+# Download base model from Hugging Face
+
+
+### Create qwen3.5-122b-model-downloader.yaml
+```bash
+nano qwen35-122b-model-downloader-job.yaml
+```
+
+### Paste this content
+
+```bash
+
+
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -55,3 +68,10 @@ spec:
           driver: gcsfuse.csi.storage.gke.io
           volumeAttributes:
             bucketName: <BUCKET_NAME>
+```
+
+### Apply model downloader deployment
+
+```bash
+kubectl apply -f qwen35-122b-model-downloader-job.yaml
+```
