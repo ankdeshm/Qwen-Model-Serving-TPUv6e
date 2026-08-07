@@ -135,7 +135,7 @@ chmod +x merge_lora.sh
 If you get a Hugging Face transformers naming mismatch
 - ValueError: There is no module or parameter named 'language_model' in Qwen3_5Model:
 
-Run this block of code to fix the file prefixes on your N4 VM:
+#### 1. Run this block of code to fix the file prefixes on your N4 VM:
 
 ```bash
 cd /workspace
@@ -163,3 +163,10 @@ echo "3. Overwriting the broken GCS files with the fixed ones..."
 gcloud storage cp -r /workspace/merged_model/* gs://ank-qwen-serving-314837540096/qwen35-122b-merged-dummy/
 ```
 (Note: If you already deleted the N4 VM, you will need to quickly spin it back up, run gcloud storage cp -r gs://ank-qwen-serving-314837540096/qwen35-122b-merged-dummy/* /workspace/merged_model/, run the python snippet above to fix the keys, and re-upload.)
+
+#### 2. Restart the TPU Cluster
+Once the fast upload finishes, you just need to bounce your TPU pods so the initContainer downloads the newly fixed weights. Run this from your workstation:
+```bash
+kubectl delete pod -l leaderworkerset.sigs.k8s.io/name=vllm-tpu-qwen-bench
+```
+The cluster will automatically recreate the pods, pull the corrected .safetensors, and the vLLM engine will boot successfully!
