@@ -44,6 +44,7 @@ nano merge_lora.sh
 Paste the following code into the file:
 
 ```bash
+
 #!/bin/bash
 set -ex
 
@@ -70,7 +71,8 @@ model = AutoModelForCausalLM.from_pretrained(
     "/workspace/base_model",
     torch_dtype=torch.bfloat16,
     device_map="cpu",
-    low_cpu_mem_usage=True
+    low_cpu_mem_usage=True,
+    trust_remote_code=True
 )
 
 print("Injecting empty LoRA adapters (A=random, B=zeros)...")
@@ -89,7 +91,6 @@ peft_model.save_pretrained("/workspace/dummy_adapter")
 print("Mathematically fusing the LoRA weights into the base model...")
 # Because matrix B is initialized to 0, A * B = 0.
 # The math here is literally W_new = W_base + 0.
-# It is completely harmless, but it rewrites the safetensors perfectly!
 merged_model = peft_model.merge_and_unload()
 
 print("Saving the newly fused 240GB model to disk...")
@@ -97,10 +98,12 @@ merged_model.save_pretrained("/workspace/merged_model", safe_serialization=True)
 print("Matrix math complete!")
 EOF
 
-echo "3. Copying tokenizer and remote-code files to the merged directory..."
-# Hugging Face save_pretrained doesn't automatically copy tokenizers or custom python scripts
-cp /workspace/base_model/token* /workspace/merged_model/ 2>/dev/null || true
+echo "3. Copying tokenizer, remote-code, and original config files to the merged directory..."
+# Ensure original configs and chat templates are fully preserved
+cp /workspace/base_model/*.json /workspace/merged_model/ 2>/dev/null || true
 cp /workspace/base_model/*.py /workspace/merged_model/ 2>/dev/null || true
+cp /workspace/base_model/*.jinja /workspace/merged_model/ 2>/dev/null || true
+cp /workspace/base_model/token* /workspace/merged_model/ 2>/dev/null || true
 
 echo "4. Fast-uploading the merged model back to GCS..."
 gcloud storage cp -r /workspace/merged_model/* ${GCS_MERGED_OUTPUT}/
