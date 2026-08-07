@@ -126,3 +126,40 @@ chmod +x merge_lora.sh
 ./merge_lora.sh
 
 ```
+
+
+## Appendix
+
+### Troubleshooting
+
+If you get a Hugging Face transformers naming mismatch
+- ValueError: There is no module or parameter named 'language_model' in Qwen3_5Model:
+
+Run this block of code to fix the file prefixes on your N4 VM:
+
+```bash
+cd /workspace
+
+echo "1. Stripping incorrect prefixes from safetensors..."
+python3 - << 'EOF'
+import glob
+from safetensors import safe_open
+from safetensors.torch import save_file
+
+for file in glob.glob("/workspace/merged_model/*.safetensors"):
+    print(f"Fixing prefixes in {file}...")
+    with safe_open(file, framework="pt") as f:
+        # Create a new dictionary with the corrected keys
+        tensors = {k.replace("language_model.", ""): f.get_tensor(k) for k in f.keys()}
+    # Overwrite the file with the corrected keys
+    save_file(tensors, file)
+print("Prefixes stripped successfully!")
+EOF
+
+echo "2. Restoring the mathematically exact original config files..."
+cp /workspace/base_model/*.json /workspace/merged_model/
+
+echo "3. Overwriting the broken GCS files with the fixed ones..."
+gcloud storage cp -r /workspace/merged_model/* gs://ank-qwen-serving-314837540096/qwen35-122b-merged-dummy/
+```
+(Note: If you already deleted the N4 VM, you will need to quickly spin it back up, run gcloud storage cp -r gs://ank-qwen-serving-314837540096/qwen35-122b-merged-dummy/* /workspace/merged_model/, run the python snippet above to fix the keys, and re-upload.)
