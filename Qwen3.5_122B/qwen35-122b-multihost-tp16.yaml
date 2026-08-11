@@ -160,7 +160,7 @@ spec:
                   "temperature": 0.0
                 }' | python3 -c "import sys, json; print('SANITY CHECK RESPONSE:', json.load(sys.stdin)['choices'][0]['message']['content'])"
             
-            echo "Starting Apples-to-Apples Production Benchmark (Concurrency=64)..."
+            echo "Starting  Benchmark (Concurrency=16)..."
             mkdir -p /workspace/output
             
             vllm bench serve \
